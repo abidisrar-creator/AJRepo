@@ -574,10 +574,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '22'
 
@@ -615,10 +615,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '22'
 
@@ -638,7 +638,7 @@ jobs:
           cp dist/index.html dist/404.html
 
       - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@v4
         with:
           path: ./dist
 
@@ -651,7 +651,7 @@ jobs:
     steps:
       - name: Deploy to GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
 `
     );
 
@@ -669,23 +669,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: '22'
 
       - name: Setup Java 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '21'
 
       - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+        uses: android-actions/setup-android@v4
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
 
-      - name: Install Android SDK 35 & Accept Licenses
+      - name: Ensure Android SDK Environment & Licenses
         run: |
           SDK_ROOT="\${ANDROID_HOME:-\$ANDROID_SDK_ROOT}"
           if [ -z "\$SDK_ROOT" ] && [ -d "/usr/local/lib/android/sdk" ]; then
@@ -693,8 +695,9 @@ jobs:
           fi
           echo "ANDROID_HOME=\$SDK_ROOT" >> "\$GITHUB_ENV"
           echo "ANDROID_SDK_ROOT=\$SDK_ROOT" >> "\$GITHUB_ENV"
-          yes | sdkmanager --sdk_root="\$SDK_ROOT" --licenses > /dev/null 2>&1 || true
-          sdkmanager --sdk_root="\$SDK_ROOT" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          if command -v sdkmanager >/dev/null 2>&1; then
+            yes | sdkmanager --sdk_root="\$SDK_ROOT" --licenses > /dev/null 2>&1 || true
+          fi
 
       - name: Install dependencies & build web bundle
         run: |
@@ -706,7 +709,7 @@ jobs:
         run: |
           npm install --no-audit --no-fund @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7
           rm -rf android
-          npx cap add android
+          npx --yes cap add android
           node <<'EOF'
           const fs = require('fs');
           const path = require('path');
@@ -762,7 +765,7 @@ jobs:
             }
           }
           EOF
-          npx cap sync android
+          npx --yes cap sync android
 
       - name: Compile Android Debug APK
         run: |
@@ -771,7 +774,7 @@ jobs:
           ./gradlew assembleDebug --no-daemon --stacktrace
 
       - name: Upload AJMoneyPro.apk Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: AJMoneyPro-Android-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
