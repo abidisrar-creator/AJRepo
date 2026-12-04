@@ -1,0 +1,14 @@
+node_modules/
+build/
+dist/
+dev-dist/
+android/
+ios/
+.capacitor/
+coverage/
+.DS_Store
+*.log
+*.apk
+*.zip
+.env*
+!.env.example
