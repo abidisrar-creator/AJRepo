@@ -46,7 +46,7 @@ import { extractTimestampMs } from '../../services/cloudBackupService';
 const COLOR_PALETTES = [
   {
     id: 'royal_emerald',
-    name: 'Fintech Signature',
+    name: 'Royal Signature',
     primary: '#2563EB',
     secondary: '#10B981',
     description: 'Deep Navy base with Royal Blue & Emerald Green',
@@ -345,7 +345,7 @@ export const SettingsScreen: React.FC = () => {
       {/* 1. Brand Hero Profile Card */}
       <div className="p-4 rounded-3xl bg-gradient-to-br from-blue-50 via-white to-emerald-50 dark:from-slate-900 dark:via-blue-950 dark:to-slate-900 border border-blue-200 dark:border-blue-900/60 shadow-sm dark:shadow-xl relative overflow-hidden">
         <div className="flex items-center gap-3.5">
-          <BrandLogo className="w-13 h-13 rounded-2xl" />
+          <BrandLogo className="w-13 h-13 rounded-full" />
           <div className="min-w-0">
             <div className="flex items-center gap-1.5">
               <h1 className="text-lg font-black tracking-tight text-slate-950 dark:text-white truncate">AJ MoneyPro</h1>
@@ -357,7 +357,7 @@ export const SettingsScreen: React.FC = () => {
               com.aj.moneypro • v1.0.0 (Release)
             </p>
             <p className="text-[11px] text-blue-700 dark:text-blue-300 font-medium mt-0.5">
-              Offline-First Fintech • 100% Private Ledger
+              Offline-First AJ MoneyPro • 100% Private Ledger
             </p>
           </div>
         </div>
@@ -394,7 +394,7 @@ export const SettingsScreen: React.FC = () => {
           <button
             onClick={() => {
               updateSettings({ theme: 'light' });
-              showToast('Light Mode enabled (Fintech White)');
+              showToast('Light Mode enabled (AJ MoneyPro White)');
             }}
             className={`py-2 text-xs font-bold rounded-xl flex items-center justify-center gap-1.5 transition cursor-pointer ${
               settings.theme === 'light'
@@ -426,10 +426,10 @@ export const SettingsScreen: React.FC = () => {
       {/* 4. COLOR CHANGE (ACCENT COLOR CUSTOMIZATION) */}
       <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3 shadow-xs">
         <div className="flex items-center justify-between gap-2">
-          <div>
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-400 flex items-center gap-1.5">
-              <Palette className="w-4 h-4 accent-text" />
-              Fintech Accent Color
+          <div className="min-w-0">
+            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-400 flex items-center gap-1.5 whitespace-nowrap">
+              <Palette className="w-4 h-4 accent-text shrink-0" />
+              Accent Color
             </h2>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
               Changes navigation highlights, active buttons, links &amp; hero card glow
@@ -578,28 +578,28 @@ export const SettingsScreen: React.FC = () => {
 
           {/* Biometrics Authentication (WebAuthn / Face Unlock / Fingerprint) */}
           <div className="p-3.5 rounded-2xl bg-slate-950/60 border border-slate-800/80 space-y-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+            <div className="flex items-center justify-between gap-2.5">
+              <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0">
                   {selectedBiometricMode === 'face' ? (
                     <ScanFace className="w-4 h-4" />
                   ) : (
                     <Fingerprint className="w-4 h-4" />
                   )}
                 </div>
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="font-bold text-white text-xs">
-                      {selectedBiometricMode === 'face' ? 'Face Unlock / Face ID' : 'Fingerprint Unlock'}
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="font-bold text-white text-xs whitespace-nowrap">
+                      {selectedBiometricMode === 'face' ? 'Face Unlock' : 'Fingerprint'}
                     </span>
-                    <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-500/40">
+                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-500/40 whitespace-nowrap shrink-0 leading-none">
                       {selectedBiometricMode === 'face' && FaceRecognitionService.isCameraSupported()
                         ? 'Camera Face ID'
                         : 'WebAuthn FIDO2'}
                     </span>
                   </div>
-                  <span className="text-[11px] text-slate-400 block mt-0.5">
-                    Fast unlock using hardware Face Unlock, Face ID, Touch ID, or Fingerprint
+                  <span className="text-[11px] text-slate-400 block mt-1 leading-snug">
+                    Fast unlock with Face ID, Touch ID, or device camera
                   </span>
                 </div>
               </div>
@@ -609,7 +609,7 @@ export const SettingsScreen: React.FC = () => {
                 checked={settings.isBiometricEnabled}
                 disabled={isBiometricAuthenticating}
                 onChange={(e) => handleToggleBiometric(e.target.checked)}
-                className="w-5 h-5 rounded text-blue-600 bg-slate-900 border-slate-700 cursor-pointer disabled:opacity-50"
+                className="w-5 h-5 rounded text-blue-600 bg-slate-900 border-slate-700 cursor-pointer disabled:opacity-50 shrink-0"
               />
             </div>
 
@@ -646,29 +646,29 @@ export const SettingsScreen: React.FC = () => {
 
             {/* Hardware availability status & Test / Re-enroll Actions */}
             <div className="pt-2 border-t border-slate-800/80 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-[10px] text-slate-400 min-w-0">
+              <div className="flex items-center gap-1.5 text-[10.5px] text-slate-400 min-w-0">
                 {selectedBiometricMode === 'face' && hasCameraFaceProfile ? (
                   <>
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                    <span className="truncate">Camera Face Unlock enrolled</span>
+                    <span className="truncate">Face ID enrolled</span>
                   </>
                 ) : selectedBiometricMode === 'face' && FaceRecognitionService.isCameraSupported() ? (
                   <>
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                    <span className="truncate">Front camera ready for Face Unlock</span>
+                    <span className="truncate">Camera ready</span>
                   </>
                 ) : biometricAvailability?.hasPlatformAuthenticator ? (
                   <>
                     <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                    <span className="truncate">Platform biometric sensor ready</span>
+                    <span className="truncate">Sensor ready</span>
                   </>
                 ) : (
                   <>
                     <AlertCircle className="w-3.5 h-3.5 text-amber-400 shrink-0" />
                     <span className="truncate">
                       {biometricAvailability?.isInIframe
-                        ? 'Open in standalone tab / APK for sensor'
-                        : 'PIN lock active with WebAuthn support'}
+                        ? 'Open tab / app for sensor'
+                        : 'PIN + WebAuthn active'}
                     </span>
                   </>
                 )}
@@ -682,7 +682,7 @@ export const SettingsScreen: React.FC = () => {
                       type="button"
                       onClick={() => setFaceModalMode('enroll')}
                       disabled={isBiometricAuthenticating}
-                      className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-semibold cursor-pointer transition disabled:opacity-50"
+                      className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-[10px] font-semibold cursor-pointer transition disabled:opacity-50 whitespace-nowrap"
                     >
                       Re-enroll
                     </button>
@@ -692,12 +692,12 @@ export const SettingsScreen: React.FC = () => {
                   type="button"
                   onClick={handleTestBiometric}
                   disabled={isBiometricAuthenticating}
-                  className="px-2.5 py-1 rounded-lg accent-soft-bg border accent-text text-[10px] font-bold flex items-center gap-1 cursor-pointer transition disabled:opacity-50 shrink-0"
+                  className="px-2.5 py-1 rounded-lg accent-soft-bg border accent-text text-[10px] font-bold flex items-center gap-1 cursor-pointer transition disabled:opacity-50 shrink-0 whitespace-nowrap"
                 >
                   {selectedBiometricMode === 'face' ? (
-                    <ScanFace className="w-3 h-3 text-emerald-500" />
+                    <ScanFace className="w-3 h-3 text-emerald-500 shrink-0" />
                   ) : (
-                    <Fingerprint className="w-3 h-3 text-emerald-500" />
+                    <Fingerprint className="w-3 h-3 text-emerald-500 shrink-0" />
                   )}
                   <span>
                     {isBiometricAuthenticating
@@ -754,80 +754,80 @@ export const SettingsScreen: React.FC = () => {
         <div className="grid grid-cols-2 gap-2 text-xs">
           <button
             onClick={() => setSubScreen('accounts')}
-            className="p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between group cursor-pointer"
+            className="p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between gap-1.5 group cursor-pointer"
           >
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-blue-600/20 text-blue-400 flex items-center justify-center">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-blue-600/20 text-blue-400 flex items-center justify-center shrink-0">
                 <Wallet className="w-4 h-4" />
               </div>
-              <span className="font-bold text-white">Wallets & Accounts</span>
+              <span className="font-bold text-white truncate">Wallets</span>
             </div>
-            <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white" />
+            <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white shrink-0" />
           </button>
 
           <button
             onClick={() => setActiveTab('budgets')}
-            className="p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between group cursor-pointer"
+            className="p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between gap-1.5 group cursor-pointer"
           >
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center shrink-0">
                 <Target className="w-4 h-4" />
               </div>
-              <span className="font-bold text-white">Budgets & Limits</span>
+              <span className="font-bold text-white truncate">Budgets</span>
             </div>
-            <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white" />
+            <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white shrink-0" />
           </button>
 
           <button
             onClick={() => setSubScreen('debts')}
-            className="p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between group cursor-pointer"
+            className="p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between gap-1.5 group cursor-pointer"
           >
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-emerald-600/20 text-emerald-400 flex items-center justify-center">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-emerald-600/20 text-emerald-400 flex items-center justify-center shrink-0">
                 <HandCoins className="w-4 h-4" />
               </div>
-              <span className="font-bold text-white">Loans & Debts</span>
+              <span className="font-bold text-white truncate">Loans &amp; Debts</span>
             </div>
-            <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white" />
+            <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white shrink-0" />
           </button>
 
           <button
             onClick={() => setSubScreen('recurring')}
-            className="p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between group cursor-pointer"
+            className="p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between gap-1.5 group cursor-pointer"
           >
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-amber-600/20 text-amber-400 flex items-center justify-center">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-amber-600/20 text-amber-400 flex items-center justify-center shrink-0">
                 <Repeat className="w-4 h-4" />
               </div>
-              <span className="font-bold text-white">Recurring Schedules</span>
+              <span className="font-bold text-white truncate">Recurring</span>
             </div>
-            <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white" />
+            <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white shrink-0" />
           </button>
 
           <button
             onClick={() => setSubScreen('categories')}
-            className="p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between group cursor-pointer"
+            className="p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between gap-1.5 group cursor-pointer"
           >
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-cyan-600/20 text-cyan-400 flex items-center justify-center">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-cyan-600/20 text-cyan-400 flex items-center justify-center shrink-0">
                 <Tags className="w-4 h-4" />
               </div>
-              <span className="font-bold text-white">Manage Categories</span>
+              <span className="font-bold text-white truncate">Categories</span>
             </div>
-            <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white" />
+            <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white shrink-0" />
           </button>
 
           <button
             onClick={() => setSubScreen('calendar')}
-            className="p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between group cursor-pointer"
+            className="p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between gap-1.5 group cursor-pointer"
           >
-            <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-purple-600/20 text-purple-400 flex items-center justify-center">
+            <div className="flex items-center gap-2 min-w-0">
+              <div className="w-8 h-8 rounded-xl bg-purple-600/20 text-purple-400 flex items-center justify-center shrink-0">
                 <Calendar className="w-4 h-4" />
               </div>
-              <span className="font-bold text-white">Financial Calendar</span>
+              <span className="font-bold text-white truncate">Calendar</span>
             </div>
-            <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white" />
+            <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white shrink-0" />
           </button>
         </div>
       </div>

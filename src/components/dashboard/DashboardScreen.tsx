@@ -50,6 +50,19 @@ export const DashboardScreen: React.FC = () => {
     })}`;
   };
 
+  const formatShortDate = (isoDate: string) => {
+    const parts = isoDate.split('-').map(Number);
+    if (parts.length !== 3 || parts.some(Number.isNaN)) return isoDate;
+    const [y, m, d] = parts;
+    const dateObj = new Date(y, m - 1, d);
+    const currentYear = new Date().getFullYear();
+    return dateObj.toLocaleDateString(undefined, {
+      month: 'short',
+      day: 'numeric',
+      ...(y !== currentYear ? { year: '2-digit' } : {}),
+    });
+  };
+
   // Recent transactions (last 5)
   const recentTransactions = transactions.slice(0, 5);
 
@@ -273,36 +286,44 @@ export const DashboardScreen: React.FC = () => {
       {/* 3. Expense Analytics Summary Cards */}
       <div className="grid grid-cols-2 gap-3">
         {/* Today & This Week */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs">
-            <span className="flex items-center gap-1.5 font-medium">
-              <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" />
-              Today's Spending
-            </span>
+        <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+          <div>
+            <div className="flex items-center text-slate-500 dark:text-slate-400 text-[11px] sm:text-xs">
+              <span className="flex items-center gap-1.5 font-semibold whitespace-nowrap">
+                <Clock className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400 shrink-0" />
+                <span>Today&apos;s Spend</span>
+              </span>
+            </div>
+            <div className="mt-2 text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tabular-nums truncate">
+              {formatMoney(todayExpense)}
+            </div>
           </div>
-          <div className="mt-2 text-xl font-extrabold text-slate-900 dark:text-white">
-            {formatMoney(todayExpense)}
-          </div>
-          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex justify-between">
+          <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between gap-1 whitespace-nowrap">
             <span>This Week:</span>
-            <span className="font-semibold text-slate-800 dark:text-slate-200">{formatMoney(thisWeekExpense)}</span>
+            <span className="font-semibold text-slate-800 dark:text-slate-200 tabular-nums truncate">
+              {formatMoney(thisWeekExpense)}
+            </span>
           </div>
         </div>
 
         {/* This Month & Daily Average */}
-        <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
-          <div className="flex items-center justify-between text-slate-500 dark:text-slate-400 text-xs">
-            <span className="flex items-center gap-1.5 font-medium">
-              <Calendar className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-              Monthly Spending
-            </span>
+        <div className="p-3.5 sm:p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs flex flex-col justify-between">
+          <div>
+            <div className="flex items-center text-slate-500 dark:text-slate-400 text-[11px] sm:text-xs">
+              <span className="flex items-center gap-1.5 font-semibold whitespace-nowrap">
+                <Calendar className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                <span>Monthly Spend</span>
+              </span>
+            </div>
+            <div className="mt-2 text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tabular-nums truncate">
+              {formatMoney(thisMonthExpense)}
+            </div>
           </div>
-          <div className="mt-2 text-xl font-extrabold text-slate-900 dark:text-white">
-            {formatMoney(thisMonthExpense)}
-          </div>
-          <div className="mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex justify-between">
+          <div className="mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 text-[10.5px] sm:text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between gap-1 whitespace-nowrap">
             <span>Daily Avg:</span>
-            <span className="font-semibold text-slate-800 dark:text-slate-200">{formatMoney(averageDailySpending)}</span>
+            <span className="font-semibold text-slate-800 dark:text-slate-200 tabular-nums truncate">
+              {formatMoney(averageDailySpending)}
+            </span>
           </div>
         </div>
       </div>
@@ -522,35 +543,36 @@ export const DashboardScreen: React.FC = () => {
 
         {/* Highest spending category insight */}
         {highestSpendingCategory ? (
-          <div className="flex items-center justify-between text-xs text-slate-700 dark:text-slate-300">
-            <span className="text-slate-500 dark:text-slate-400">Highest category this month:</span>
-            <span className="font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
-              <span className="w-2 h-2 rounded-full" style={{ backgroundColor: highestSpendingCategory.color }} />
-              {highestSpendingCategory.name} ({formatMoney(highestSpendingCategory.amount)})
+          <div className="flex items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-300">
+            <span className="text-slate-500 dark:text-slate-400 shrink-0">Top category:</span>
+            <span className="font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1.5 min-w-0">
+              <span className="w-2 h-2 rounded-full shrink-0" style={{ backgroundColor: highestSpendingCategory.color }} />
+              <span className="truncate">{highestSpendingCategory.name}</span>
+              <span className="shrink-0 whitespace-nowrap">({formatMoney(highestSpendingCategory.amount)})</span>
             </span>
           </div>
         ) : null}
 
         {/* Budget warning insight */}
         {overallBudget && remainingBudget !== null && (
-          <div className="flex items-center justify-between text-xs text-slate-700 dark:text-slate-300">
-            <span className="text-slate-500 dark:text-slate-400">Remaining monthly budget:</span>
-            <span className={`font-bold ${remainingBudget >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
-              {formatMoney(remainingBudget)} ({budgetProgress}% spent)
+          <div className="flex items-center justify-between gap-2 text-xs text-slate-700 dark:text-slate-300">
+            <span className="text-slate-500 dark:text-slate-400 shrink-0">Remaining budget:</span>
+            <span className={`font-bold text-right whitespace-nowrap ${remainingBudget >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-red-600 dark:text-red-400'}`}>
+              {formatMoney(remainingBudget)} ({budgetProgress}%)
             </span>
           </div>
         )}
 
         {/* Debts summary */}
         {(totalOwedToMe > 0 || totalIOwe > 0) && (
-          <div className="flex items-center justify-between text-xs pt-1 border-t border-blue-200/60 dark:border-slate-800/80">
-            <span className="text-slate-500 dark:text-slate-400">Loan & Debt position:</span>
+          <div className="flex items-center justify-between gap-2 text-xs pt-1 border-t border-blue-200/60 dark:border-slate-800/80">
+            <span className="text-slate-500 dark:text-slate-400 shrink-0">Loans &amp; Debts:</span>
             <button
               onClick={() => setSubScreen('debts')}
-              className="text-blue-600 dark:text-blue-400 hover:underline font-semibold flex items-center gap-1 text-[11px] cursor-pointer"
+              className="text-blue-600 dark:text-blue-400 hover:underline font-semibold flex items-center gap-1 text-[11px] cursor-pointer whitespace-nowrap truncate"
             >
               <span>Owed: {formatMoney(totalOwedToMe)} / Debt: {formatMoney(totalIOwe)}</span>
-              <ChevronRight className="w-3 h-3" />
+              <ChevronRight className="w-3 h-3 shrink-0" />
             </button>
           </div>
         )}
@@ -689,7 +711,7 @@ export const DashboardScreen: React.FC = () => {
                   onClick={() => setActiveTab('transactions')}
                   className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition cursor-pointer flex items-center justify-between gap-3 shadow-xs"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
                     <div
                       className="w-10 h-10 rounded-xl flex items-center justify-center text-white shrink-0 shadow-xs"
                       style={{
@@ -702,19 +724,19 @@ export const DashboardScreen: React.FC = () => {
                         className="w-5 h-5"
                       />
                     </div>
-                    <div className="min-w-0">
+                    <div className="flex-1 min-w-0">
                       <div className="text-xs font-bold text-slate-900 dark:text-white truncate">{tx.title}</div>
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-0.5">
-                        <span>{tx.date}</span>
-                        <span>•</span>
-                        <span>{tx.paymentMethod}</span>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1.5 mt-0.5 min-w-0">
+                        <span className="whitespace-nowrap shrink-0 tabular-nums">{formatShortDate(tx.date)}</span>
+                        <span className="shrink-0">•</span>
+                        <span className="truncate">{cat?.name || tx.paymentMethod}</span>
                       </div>
                     </div>
                   </div>
 
                   <div className="text-right shrink-0">
                     <div
-                      className={`text-sm font-extrabold ${
+                      className={`text-sm font-extrabold tabular-nums whitespace-nowrap ${
                         tx.type === 'income'
                           ? 'text-emerald-600 dark:text-emerald-400'
                           : tx.type === 'expense'
@@ -725,7 +747,9 @@ export const DashboardScreen: React.FC = () => {
                       {tx.type === 'income' ? '+' : tx.type === 'expense' ? '-' : ''}
                       {formatMoney(tx.amount)}
                     </div>
-                    <div className="text-[10px] text-slate-500 dark:text-slate-400 capitalize">{tx.type}</div>
+                    <div className="text-[10px] text-slate-500 dark:text-slate-400 capitalize whitespace-nowrap">
+                      {tx.paymentMethod}
+                    </div>
                   </div>
                 </div>
               );

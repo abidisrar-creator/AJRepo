@@ -71,7 +71,7 @@ export const InstallPhoneModal: React.FC<InstallPhoneModalProps> = ({ isOpen, on
         {/* Header */}
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm z-10">
           <div className="flex items-center gap-2.5">
-            <BrandLogo className="w-9 h-9 rounded-xl" />
+            <BrandLogo className="w-9 h-9 rounded-full" />
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                 Install AJ MoneyPro to Phone

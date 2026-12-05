@@ -355,15 +355,15 @@ export const ReportsScreen: React.FC = () => {
       )}
 
       {/* 2. Export Actions Bar */}
-      <div className="p-3 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50/70 dark:from-blue-950/60 dark:to-slate-900 border border-blue-200 dark:border-blue-900/40 flex items-center justify-between gap-2">
-        <div className="text-xs">
-          <span className="font-bold text-slate-900 dark:text-white block">{dateRangeLabel}</span>
-          <span className="text-[11px] text-slate-600 dark:text-slate-400">
+      <div className="p-3 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50/70 dark:from-blue-950/60 dark:to-slate-900 border border-blue-200 dark:border-blue-900/40 flex flex-wrap items-center justify-between gap-2.5">
+        <div className="text-xs min-w-0">
+          <span className="font-bold text-slate-900 dark:text-white block truncate">{dateRangeLabel}</span>
+          <span className="text-[11px] text-slate-600 dark:text-slate-400 whitespace-nowrap">
             {periodTransactions.length} transaction{periodTransactions.length === 1 ? '' : 's'} included
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1.5 shrink-0">
           <button
             onClick={handleExportPDF}
             className="h-8 px-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white text-[11px] font-semibold flex items-center gap-1 transition shadow-xs cursor-pointer"
@@ -475,12 +475,12 @@ export const ReportsScreen: React.FC = () => {
             title={`Expense: ${formatMoney(totalExpense)}`}
           />
         </div>
-        <div className="flex items-center justify-between text-[11px] pt-1">
-          <span className="text-emerald-400 font-semibold flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-emerald-500" /> Income ({formatMoney(totalIncome)})
+        <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-1">
+          <span className="text-emerald-400 font-semibold flex items-center gap-1 whitespace-nowrap">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" /> Income ({formatMoney(totalIncome)})
           </span>
-          <span className="text-red-400 font-semibold flex items-center gap-1">
-            <span className="w-2 h-2 rounded-full bg-red-500" /> Expense ({formatMoney(totalExpense)})
+          <span className="text-red-400 font-semibold flex items-center gap-1 whitespace-nowrap">
+            <span className="w-2 h-2 rounded-full bg-red-500 shrink-0" /> Expense ({formatMoney(totalExpense)})
           </span>
         </div>
       </div>
@@ -566,13 +566,17 @@ export const ReportsScreen: React.FC = () => {
             {drilldownList.map((tx) => (
               <div
                 key={tx.id}
-                className="p-2 rounded-lg bg-slate-900/80 flex items-center justify-between text-xs"
+                className="p-2 rounded-lg bg-slate-900/80 flex items-center justify-between gap-3 text-xs"
               >
-                <div>
-                  <span className="font-semibold text-white block">{tx.title}</span>
-                  <span className="text-[10px] text-slate-500">{tx.date} • {tx.paymentMethod}</span>
+                <div className="min-w-0 flex-1">
+                  <span className="font-semibold text-white block truncate">{tx.title}</span>
+                  <span className="text-[10px] text-slate-500 whitespace-nowrap block">
+                    {tx.date} • {tx.paymentMethod}
+                  </span>
                 </div>
-                <span className="font-bold text-red-400">-{formatMoney(tx.amount)}</span>
+                <span className="font-bold text-red-400 whitespace-nowrap shrink-0 tabular-nums">
+                  -{formatMoney(tx.amount)}
+                </span>
               </div>
             ))}
           </div>

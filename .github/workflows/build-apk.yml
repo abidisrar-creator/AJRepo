@@ -76,33 +76,59 @@ jobs:
             fs.writeFileSync(manifestPath, manifest);
           }
 
-          const bgColorPath = 'android/app/src/main/res/values/ic_launcher_background.xml';
-          if (fs.existsSync(bgColorPath)) {
-            fs.writeFileSync(
-              bgColorPath,
-              `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#011C61</color>\n</resources>\n`
-            );
-          }
+          const valuesDir = 'android/app/src/main/res/values';
+          fs.mkdirSync(valuesDir, { recursive: true });
+          fs.writeFileSync(
+            path.join(valuesDir, 'ic_launcher_background.xml'),
+            `<?xml version="1.0" encoding="utf-8"?>\n<resources>\n    <color name="ic_launcher_background">#011C61</color>\n</resources>\n`
+          );
 
           const resDir = 'android/app/src/main/res';
           const icon512 = 'public/pwa-512x512.png';
           const icon192 = 'public/pwa-192x192.png';
-          const maskable512 = 'public/pwa-maskable-512x512.png';
-          if (fs.existsSync(resDir) && fs.existsSync(icon512)) {
-            for (const entry of fs.readdirSync(resDir)) {
-              if (!entry.startsWith('mipmap-')) continue;
-              const mipmapDir = path.join(resDir, entry);
-              const srcLauncher = entry.includes('mdpi') || entry.includes('hdpi')
-                ? (fs.existsSync(icon192) ? icon192 : icon512)
-                : icon512;
-              const srcForeground = fs.existsSync(maskable512) ? maskable512 : icon512;
+          const adaptiveFg = fs.existsSync('public/android-adaptive-fg.png')
+            ? 'public/android-adaptive-fg.png'
+            : (fs.existsSync('public/pwa-maskable-512x512.png') ? 'public/pwa-maskable-512x512.png' : icon512);
 
-              for (const targetName of ['ic_launcher.png', 'ic_launcher_round.png']) {
-                const dest = path.join(mipmapDir, targetName);
-                if (fs.existsSync(dest)) fs.copyFileSync(srcLauncher, dest);
+          // Remove any default Capacitor launcher drawables (.xml/.png/.webp) that could override mipmaps
+          if (fs.existsSync(resDir)) {
+            for (const entry of fs.readdirSync(resDir)) {
+              if (entry.startsWith('drawable')) {
+                const drawableDir = path.join(resDir, entry);
+                if (!fs.statSync(drawableDir).isDirectory()) continue;
+                for (const file of fs.readdirSync(drawableDir)) {
+                  if (file.startsWith('ic_launcher')) {
+                    fs.unlinkSync(path.join(drawableDir, file));
+                  }
+                }
               }
-              const fgDest = path.join(mipmapDir, 'ic_launcher_foreground.png');
-              if (fs.existsSync(fgDest)) fs.copyFileSync(srcForeground, fgDest);
+            }
+          }
+
+          // Write explicit adaptive icon XMLs pointing to @color/ic_launcher_background and @mipmap/ic_launcher_foreground
+          const anydpiDir = path.join(resDir, 'mipmap-anydpi-v26');
+          fs.mkdirSync(anydpiDir, { recursive: true });
+          const adaptiveXml = `<?xml version="1.0" encoding="utf-8"?>\n<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n    <background android:drawable="@color/ic_launcher_background"/>\n    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n</adaptive-icon>\n`;
+          fs.writeFileSync(path.join(anydpiDir, 'ic_launcher.xml'), adaptiveXml);
+          fs.writeFileSync(path.join(anydpiDir, 'ic_launcher_round.xml'), adaptiveXml);
+
+          // Unconditionally write PNG launcher icons across all standard density buckets (removing any .webp defaults)
+          const densities = ['mipmap-mdpi', 'mipmap-hdpi', 'mipmap-xhdpi', 'mipmap-xxhdpi', 'mipmap-xxxhdpi'];
+          if (fs.existsSync(icon512)) {
+            for (const density of densities) {
+              const mipmapDir = path.join(resDir, density);
+              fs.mkdirSync(mipmapDir, { recursive: true });
+              for (const existing of fs.readdirSync(mipmapDir)) {
+                if (existing.startsWith('ic_launcher')) {
+                  fs.unlinkSync(path.join(mipmapDir, existing));
+                }
+              }
+              const srcLauncher = (density.includes('mdpi') || density.includes('hdpi')) && fs.existsSync(icon192)
+                ? icon192
+                : icon512;
+              fs.copyFileSync(srcLauncher, path.join(mipmapDir, 'ic_launcher.png'));
+              fs.copyFileSync(srcLauncher, path.join(mipmapDir, 'ic_launcher_round.png'));
+              fs.copyFileSync(adaptiveFg, path.join(mipmapDir, 'ic_launcher_foreground.png'));
             }
           }
           EOF

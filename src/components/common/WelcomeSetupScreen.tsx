@@ -187,7 +187,7 @@ export const WelcomeSetupScreen: React.FC = () => {
         <section className="lg:col-span-5 rounded-3xl bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900 border border-blue-900/50 p-6 sm:p-8 flex flex-col justify-between shadow-xl text-white">
           <div className="space-y-5">
             <div className="flex items-center gap-3">
-              <BrandLogo className="w-12 h-12 rounded-2xl" />
+              <BrandLogo className="w-12 h-12 rounded-full" />
               <div>
                 <h2 className="text-base font-extrabold tracking-tight text-always-white">
                   AJ MoneyPro

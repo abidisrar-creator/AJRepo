@@ -299,19 +299,19 @@ export const FaceScanModal: React.FC<FaceScanModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-[70] bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150">
+    <div className="fixed inset-0 z-[70] bg-black/70 dark:bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-150">
       <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl">
         {/* Header */}
-        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl accent-soft-bg flex items-center justify-center">
+        <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-xl accent-soft-bg flex items-center justify-center shrink-0">
               <ScanFace className="w-4 h-4 accent-text" />
             </div>
-            <div>
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+            <div className="min-w-0">
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white truncate">
                 {mode === 'enroll' ? 'Set Up Face Unlock' : 'Face Unlock Verification'}
               </h3>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400">
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                 100% On-Device Camera Scanner
               </p>
             </div>
@@ -324,7 +324,7 @@ export const FaceScanModal: React.FC<FaceScanModalProps> = ({
               onCloseRef.current();
             }}
             aria-label="Close Face Scanner"
-            className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center cursor-pointer"
+            className="w-8 h-8 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
@@ -332,7 +332,7 @@ export const FaceScanModal: React.FC<FaceScanModalProps> = ({
 
         {/* Camera Viewport */}
         <div className="p-5 flex flex-col items-center space-y-4">
-          <div className="relative w-56 h-56 rounded-full overflow-hidden bg-slate-900 border-4 border-slate-200 dark:border-slate-800 shadow-inner flex items-center justify-center">
+          <div className="relative w-48 h-48 sm:w-56 sm:h-56 rounded-full overflow-hidden bg-slate-900 border-4 border-slate-200 dark:border-slate-800 shadow-inner flex items-center justify-center">
             <video
               ref={videoRef}
               playsInline
@@ -355,7 +355,7 @@ export const FaceScanModal: React.FC<FaceScanModalProps> = ({
 
             {status === 'scanning' && (
               <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
-                <div className="w-44 h-44 rounded-full border-2 border-dashed border-emerald-400/70 animate-spin [animation-duration:6s]" />
+                <div className="w-40 h-40 sm:w-44 sm:h-44 rounded-full border-2 border-dashed border-emerald-400/70 animate-spin [animation-duration:6s]" />
               </div>
             )}
 
@@ -403,14 +403,14 @@ export const FaceScanModal: React.FC<FaceScanModalProps> = ({
           )}
 
           {/* Action Buttons */}
-          <div className="w-full flex items-center gap-2.5 pt-1">
+          <div className="w-full flex flex-wrap items-center gap-2 pt-1">
             {status === 'error' && (
               <button
                 type="button"
                 onClick={() => setRetrySeed((s) => s + 1)}
-                className="flex-1 py-2.5 px-3 rounded-xl accent-bg text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition"
+                className="flex-1 min-w-[100px] py-2.5 px-3 rounded-xl accent-bg text-white text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer transition whitespace-nowrap"
               >
-                <RefreshCw className="w-3.5 h-3.5" />
+                <RefreshCw className="w-3.5 h-3.5 shrink-0" />
                 <span>Try Again</span>
               </button>
             )}
@@ -423,9 +423,9 @@ export const FaceScanModal: React.FC<FaceScanModalProps> = ({
                   onCloseRef.current();
                   onFallbackWebAuthn();
                 }}
-                className="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer transition"
+                className="flex-1 min-w-[120px] py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer transition whitespace-nowrap"
               >
-                Use Device Prompt
+                Device Prompt
               </button>
             )}
 
@@ -435,7 +435,7 @@ export const FaceScanModal: React.FC<FaceScanModalProps> = ({
                 stopCamera();
                 onCloseRef.current();
               }}
-              className="flex-1 py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer transition"
+              className="flex-1 min-w-[90px] py-2.5 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-semibold cursor-pointer transition whitespace-nowrap"
             >
               Cancel
             </button>

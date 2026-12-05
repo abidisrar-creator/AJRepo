@@ -33,7 +33,7 @@ export const BottomNav: React.FC = () => {
       {/* Speed Dial Backdrop */}
       {speedDialOpen && (
         <div
-          className="fixed inset-0 bg-slate-900/40 dark:bg-slate-950/70 backdrop-blur-xs z-40 transition-opacity"
+          className="fixed inset-0 bg-black/40 dark:bg-slate-950/70 backdrop-blur-md z-40 transition-opacity"
           onClick={() => setSpeedDialOpen(false)}
         />
       )}
@@ -47,9 +47,9 @@ export const BottomNav: React.FC = () => {
               setSpeedDialOpen(false);
               openTransferModal();
             }}
-            className="flex items-center gap-3 bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-white px-4 py-2.5 rounded-full shadow-lg border border-slate-200 dark:border-slate-700 transition transform hover:scale-105 cursor-pointer"
+            className="flex items-center gap-3 bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-white px-4 py-2.5 rounded-full shadow-lg border border-slate-200 dark:border-slate-700 transition transform hover:scale-105 cursor-pointer whitespace-nowrap"
           >
-            <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-500/20 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
               <ArrowLeftRight className="w-4 h-4" />
             </div>
             <span className="text-xs font-semibold pr-2">Transfer Money</span>
@@ -61,9 +61,9 @@ export const BottomNav: React.FC = () => {
               setSpeedDialOpen(false);
               openAddModal('income');
             }}
-            className="flex items-center gap-3 bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-white px-4 py-2.5 rounded-full shadow-lg border border-slate-200 dark:border-slate-700 transition transform hover:scale-105 cursor-pointer"
+            className="flex items-center gap-3 bg-white hover:bg-slate-50 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-900 dark:text-white px-4 py-2.5 rounded-full shadow-lg border border-slate-200 dark:border-slate-700 transition transform hover:scale-105 cursor-pointer whitespace-nowrap"
           >
-            <div className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-full bg-emerald-100 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
               <ArrowUpCircle className="w-4 h-4" />
             </div>
             <span className="text-xs font-semibold pr-2">Record Income</span>
@@ -75,9 +75,9 @@ export const BottomNav: React.FC = () => {
               setSpeedDialOpen(false);
               openAddModal('expense');
             }}
-            className="flex items-center gap-3 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white px-5 py-3 rounded-full shadow-xl shadow-red-500/20 transition transform hover:scale-105"
+            className="flex items-center gap-3 bg-gradient-to-r from-red-600 to-rose-600 hover:from-red-500 hover:to-rose-500 text-white px-5 py-3 rounded-full shadow-xl shadow-red-500/20 transition transform hover:scale-105 cursor-pointer whitespace-nowrap"
           >
-            <div className="w-8 h-8 rounded-full bg-white/20 text-white flex items-center justify-center">
+            <div className="w-8 h-8 rounded-full bg-white/20 text-white flex items-center justify-center shrink-0">
               <ArrowDownCircle className="w-5 h-5" />
             </div>
             <span className="text-sm font-bold pr-2">Record Expense</span>

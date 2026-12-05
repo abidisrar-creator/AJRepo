@@ -241,18 +241,18 @@ export const BudgetsScreen: React.FC = () => {
       {/* ===================== TAB 1: BUDGETS ===================== */}
       {activeTab === 'budgets' && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between px-1">
-            <div>
+          <div className="flex items-center justify-between gap-2 px-1">
+            <div className="min-w-0">
               <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400">
                 Active Budgets ({budgets.length})
               </h2>
-              <span className="text-[11px] text-slate-500">
+              <span className="text-[11px] text-slate-500 block truncate">
                 Warning triggers: 50% • 75% • 90% • 100%
               </span>
             </div>
             <button
               onClick={() => handleOpenBudgetModal()}
-              className="h-8 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-sm"
+              className="h-8 px-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center gap-1.5 transition shadow-sm shrink-0 whitespace-nowrap cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>Create Budget</span>
@@ -284,10 +284,10 @@ export const BudgetsScreen: React.FC = () => {
                     key={b.id}
                     className="p-4 rounded-2xl bg-slate-900 border border-slate-800 hover:border-slate-700 transition space-y-3 shadow-xs"
                   >
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-2.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
                         <div
-                          className="w-9 h-9 rounded-xl flex items-center justify-center text-white"
+                          className="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0"
                           style={{ backgroundColor: category?.color || '#2563eb' }}
                         >
                           <IconRenderer
@@ -295,15 +295,15 @@ export const BudgetsScreen: React.FC = () => {
                             className="w-4 h-4"
                           />
                         </div>
-                        <div>
-                          <h3 className="text-xs font-bold text-white">{b.name}</h3>
-                          <span className="text-[10px] text-slate-400 capitalize">
+                        <div className="min-w-0 flex-1">
+                          <h3 className="text-xs font-bold text-white truncate">{b.name}</h3>
+                          <span className="text-[10px] text-slate-400 capitalize block truncate">
                             {b.period} Budget • {category ? category.name : 'All Categories'}
                           </span>
                         </div>
                       </div>
 
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 shrink-0">
                         <button
                           onClick={() => handleOpenBudgetModal(b)}
                           className="w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center"

@@ -119,7 +119,7 @@ export const PinLockModal: React.FC = () => {
     <div className="fixed inset-0 z-50 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col items-center justify-between p-6 select-none animate-in fade-in duration-200">
       {/* Top Header & Method Selector */}
       <div className="w-full max-w-xs flex flex-col items-center pt-6 sm:pt-10">
-        <BrandLogo className="w-16 h-16 rounded-2xl mb-4" />
+        <BrandLogo className="w-16 h-16 rounded-full mb-4" />
 
         <h2 className="text-xl font-black text-slate-950 dark:text-white tracking-tight">
           AJ MoneyPro
