@@ -990,10 +990,17 @@ export const FinanceProvider: React.FC<{ children: React.ReactNode }> = ({ child
         root.classList.add('dark');
         root.classList.remove('light');
         root.style.colorScheme = 'dark';
+        root.style.backgroundColor = '#020617';
       } else {
         root.classList.remove('dark');
         root.classList.add('light');
         root.style.colorScheme = 'light';
+        root.style.backgroundColor = '#e5e9f0';
+      }
+
+      const themeMeta = document.querySelector('meta[name="theme-color"]');
+      if (themeMeta) {
+        themeMeta.setAttribute('content', isDark ? '#0f172a' : '#ffffff');
       }
     };
 

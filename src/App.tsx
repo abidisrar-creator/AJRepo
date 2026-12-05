@@ -1,10 +1,13 @@
 import React, { useState } from 'react';
 import { FinanceProvider, useFinance } from './context/FinanceContext';
+import { CloudSyncProvider } from './context/CloudSyncContext';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { Header } from './components/common/Header';
 import { BottomNav } from './components/common/BottomNav';
 import { PinLockModal } from './components/common/PinLockModal';
 import { WelcomeSetupScreen } from './components/common/WelcomeSetupScreen';
 import { NotificationModal } from './components/common/NotificationModal';
+import { CloudRestorePromptModal } from './components/common/CloudRestorePromptModal';
 import { TransactionFormModal } from './components/transactions/TransactionFormModal';
 import { TransferModal } from './components/transactions/TransferModal';
 
@@ -94,7 +97,7 @@ const MainLayout: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col antialiased transition-colors duration-150">
+    <div className="min-h-screen w-full overflow-x-clip bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col antialiased transition-colors duration-150">
       {/* Top Header */}
       <Header onOpenNotifications={() => setIsNotificationsOpen(true)} />
 
@@ -125,14 +128,21 @@ const MainLayout: React.FC = () => {
         isOpen={isNotificationsOpen}
         onClose={() => setIsNotificationsOpen(false)}
       />
+
+      {/* New-Device Cloud Restore Prompt */}
+      <CloudRestorePromptModal />
     </div>
   );
 };
 
 export default function App() {
   return (
-    <FinanceProvider>
-      <MainLayout />
-    </FinanceProvider>
+    <ErrorBoundary>
+      <FinanceProvider>
+        <CloudSyncProvider>
+          <MainLayout />
+        </CloudSyncProvider>
+      </FinanceProvider>
+    </ErrorBoundary>
   );
 }

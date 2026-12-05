@@ -20,46 +20,53 @@ export const Header: React.FC<HeaderProps> = ({ onOpenNotifications }) => {
   const unreadCount = notifications.filter((n) => !n.read).length;
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white px-4 py-3 transition-colors">
-      <div className="max-w-4xl mx-auto flex items-center justify-between">
+    <header className="sticky top-0 z-40 w-full bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 text-slate-900 dark:text-white px-3.5 sm:px-4 pb-2.5 pt-[max(0.625rem,env(safe-area-inset-top))] transition-colors">
+      <div className="max-w-4xl mx-auto flex items-center justify-between gap-2">
         {/* Brand */}
-        <div className="flex items-center gap-2.5">
-          <BrandLogo className="w-9 h-9 rounded-xl" />
-          <div>
+        <div className="flex items-center gap-2.5 min-w-0">
+          <BrandLogo className="w-9 h-9 rounded-full shrink-0" />
+          <div className="min-w-0">
             <div className="flex items-center gap-1.5">
-              <h1 className="text-base font-extrabold tracking-tight text-slate-950 dark:text-white">AJ Money</h1>
-              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-500/60 px-1.5 py-0.2 rounded shadow-xs">
+              <h1 className="text-[15px] font-extrabold tracking-tight text-slate-950 dark:text-white whitespace-nowrap leading-tight">
+                AJ Money
+              </h1>
+              <span className="text-[9px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950/80 border border-emerald-300 dark:border-emerald-500/60 px-1.5 py-[2px] rounded shrink-0 leading-none">
                 PRO
               </span>
             </div>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">Take Control of Your Money</p>
+            <p className="text-[10.5px] text-slate-500 dark:text-slate-400 font-medium truncate leading-tight mt-0.5">
+              Take Control of Your Money
+            </p>
           </div>
         </div>
 
         {/* Right actions */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 shrink-0">
           {/* Privacy Toggle */}
           <button
             onClick={togglePrivacyHideBalance}
             title={settings.privacyHideBalance ? 'Show balance' : 'Hide balance'}
-            className="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors border border-slate-200 dark:border-slate-700/60 cursor-pointer"
+            className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors border border-slate-200 dark:border-slate-700/60 cursor-pointer shrink-0"
             aria-label="Toggle balance privacy"
           >
             {settings.privacyHideBalance ? (
-              <EyeOff className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+              <EyeOff className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
             ) : (
-              <Eye className="w-4 h-4" />
+              <Eye className="w-3.5 h-3.5" />
             )}
           </button>
 
           {/* Currency Switcher */}
-          <div className="relative">
+          <div className="relative shrink-0">
             <button
               onClick={() => setShowCurrencyDropdown(!showCurrencyDropdown)}
-              className="h-8 px-2.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-xs font-semibold flex items-center gap-1 transition-colors border border-slate-200 dark:border-slate-700/60 cursor-pointer"
+              title={`Currency: ${settings.currency} (${settings.currencySymbol})`}
+              className="h-7 px-2 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 text-[11px] font-bold flex items-center gap-1 transition-colors border border-slate-200 dark:border-slate-700/60 cursor-pointer whitespace-nowrap"
             >
               <span>{settings.currency}</span>
-              <span className="text-slate-500 dark:text-slate-400 text-[10px]">({settings.currencySymbol})</span>
+              <span className="hidden sm:inline text-slate-500 dark:text-slate-400 text-[10px]">
+                ({settings.currencySymbol})
+              </span>
             </button>
 
             {showCurrencyDropdown && (
@@ -106,10 +113,10 @@ export const Header: React.FC<HeaderProps> = ({ onOpenNotifications }) => {
           <button
             onClick={onOpenNotifications}
             title="Notifications"
-            className="relative w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors border border-slate-200 dark:border-slate-700/60 cursor-pointer"
+            className="relative w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white flex items-center justify-center transition-colors border border-slate-200 dark:border-slate-700/60 cursor-pointer shrink-0"
             aria-label="Notifications"
           >
-            <Bell className="w-4 h-4" />
+            <Bell className="w-3.5 h-3.5" />
             {unreadCount > 0 && (
               <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-[10px] font-bold text-white flex items-center justify-center ring-2 ring-white dark:ring-slate-900 animate-pulse">
                 {unreadCount > 9 ? '9+' : unreadCount}

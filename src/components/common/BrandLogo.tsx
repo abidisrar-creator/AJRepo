@@ -43,11 +43,11 @@ export const BrandLogo: React.FC<BrandLogoProps> = ({
       className={`${className} rounded-full overflow-hidden bg-[#011c61] shadow-lg shadow-blue-950/30 ring-1 ring-blue-500/35 dark:ring-blue-400/30 shrink-0`}
     >
       <img
-        src={`${import.meta.env.BASE_URL}assets/aistudio/1796322771988_da65883b.jpg`}
+        src={`${import.meta.env.BASE_URL}assets/aistudio/AJMoney-logo_a59b0023.png`}
         alt={alt}
         referrerPolicy="no-referrer"
         onError={() => setImgError(true)}
-        className="w-full h-full object-cover scale-[1.01] select-none"
+        className="w-full h-full object-cover scale-[1.07] select-none"
       />
     </div>
   );

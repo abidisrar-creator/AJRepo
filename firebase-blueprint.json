@@ -1,0 +1,729 @@
+{
+  "entities": {
+    "UserCloudProfile": {
+      "title": "User Cloud Profile",
+      "description": "Authenticated Google user profile and multi-device cloud sync state.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 254
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "photoUrl": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "autoSyncEnabled": {
+          "type": "boolean"
+        },
+        "lastDeviceId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "lastDeviceName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "lastBackupLabel": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "serverCreatedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "serverUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "autoSyncEnabled",
+        "lastDeviceId",
+        "serverCreatedAt",
+        "serverUpdatedAt"
+      ]
+    },
+    "UserAppSettings": {
+      "title": "User App Settings",
+      "description": "Synced display, currency, and alert preferences (excludes device-local PIN/biometric secrets).",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "currency": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "currencySymbol": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 12
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["dark", "light", "system"]
+        },
+        "accentColor": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "privacyHideBalance": {
+          "type": "boolean"
+        },
+        "defaultAccountId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "dailyReminderEnabled": {
+          "type": "boolean"
+        },
+        "dailyReminderTime": {
+          "type": "string",
+          "maxLength": 10
+        },
+        "budgetAlertsEnabled": {
+          "type": "boolean"
+        },
+        "serverUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "currency",
+        "currencySymbol",
+        "theme",
+        "privacyHideBalance",
+        "defaultAccountId",
+        "dailyReminderEnabled",
+        "dailyReminderTime",
+        "budgetAlertsEnabled",
+        "serverUpdatedAt"
+      ]
+    },
+    "Account": {
+      "title": "Financial Account",
+      "description": "Wallet, bank account, cash, or savings account owned by a user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "type": {
+          "type": "string",
+          "enum": ["cash", "bank", "mobile_wallet", "savings", "credit_card", "other"]
+        },
+        "openingBalance": {
+          "type": "number"
+        },
+        "balance": {
+          "type": "number"
+        },
+        "accountNumber": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "color": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "icon": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "serverUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "type",
+        "openingBalance",
+        "balance",
+        "color",
+        "icon",
+        "serverUpdatedAt"
+      ]
+    },
+    "Category": {
+      "title": "Transaction Category",
+      "description": "Expense or income category belonging to a user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "type": {
+          "type": "string",
+          "enum": ["expense", "income"]
+        },
+        "icon": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "color": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "isCustom": {
+          "type": "boolean"
+        },
+        "serverUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "type",
+        "icon",
+        "color",
+        "serverUpdatedAt"
+      ]
+    },
+    "Transaction": {
+      "title": "Financial Transaction",
+      "description": "Income, expense, or internal transfer ledger record.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["expense", "income", "transfer"]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "amount": {
+          "type": "number"
+        },
+        "categoryId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "accountId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "toAccountId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "date": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20
+        },
+        "time": {
+          "type": "string",
+          "maxLength": 16
+        },
+        "paymentMethod": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "isRecurring": {
+          "type": "boolean"
+        },
+        "recurringScheduleId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "createdAt": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "number"
+        },
+        "serverUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "type",
+        "title",
+        "amount",
+        "categoryId",
+        "accountId",
+        "date",
+        "time",
+        "paymentMethod",
+        "createdAt",
+        "updatedAt",
+        "serverUpdatedAt"
+      ]
+    },
+    "Budget": {
+      "title": "Budget",
+      "description": "Spending limit configured for a category or overall.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "categoryId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "amount": {
+          "type": "number"
+        },
+        "period": {
+          "type": "string",
+          "enum": ["monthly", "weekly", "custom"]
+        },
+        "startDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "endDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "serverUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "amount",
+        "period",
+        "serverUpdatedAt"
+      ]
+    },
+    "SavingsGoal": {
+      "title": "Savings Goal",
+      "description": "Target savings goal and bounded list of contributions.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "targetAmount": {
+          "type": "number"
+        },
+        "currentAmount": {
+          "type": "number"
+        },
+        "targetDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "category": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "color": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "icon": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "contributions": {
+          "type": "array"
+        },
+        "serverUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "targetAmount",
+        "currentAmount",
+        "targetDate",
+        "color",
+        "icon",
+        "contributions",
+        "serverUpdatedAt"
+      ]
+    },
+    "Debt": {
+      "title": "Debt or Loan",
+      "description": "Record of money borrowed or lent, with bounded repayment entries.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["borrowed", "lent"]
+        },
+        "personName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "principalAmount": {
+          "type": "number"
+        },
+        "date": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "dueDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "settled"]
+        },
+        "repayments": {
+          "type": "array"
+        },
+        "serverUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "type",
+        "personName",
+        "principalAmount",
+        "date",
+        "dueDate",
+        "status",
+        "repayments",
+        "serverUpdatedAt"
+      ]
+    },
+    "RecurringTransaction": {
+      "title": "Recurring Transaction",
+      "description": "Scheduled recurring income or expense rule.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "amount": {
+          "type": "number"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["expense", "income"]
+        },
+        "categoryId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "accountId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "frequency": {
+          "type": "string",
+          "enum": ["daily", "weekly", "monthly", "yearly"]
+        },
+        "startDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "nextDueDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "lastProcessedDate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "isActive": {
+          "type": "boolean"
+        },
+        "autoProcess": {
+          "type": "boolean"
+        },
+        "serverUpdatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "amount",
+        "type",
+        "categoryId",
+        "accountId",
+        "frequency",
+        "startDate",
+        "nextDueDate",
+        "isActive",
+        "autoProcess",
+        "serverUpdatedAt"
+      ]
+    },
+    "BackupSnapshot": {
+      "title": "Cloud Backup Snapshot Summary",
+      "description": "Audit log of explicit cloud backups triggered by the user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "deviceName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "transactionCount": {
+          "type": "integer"
+        },
+        "accountCount": {
+          "type": "integer"
+        },
+        "totalBalance": {
+          "type": "number"
+        },
+        "currencySymbol": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "serverCreatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "deviceName",
+        "transactionCount",
+        "accountCount",
+        "totalBalance",
+        "currencySymbol",
+        "serverCreatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserCloudProfile"
+      },
+      "description": "Private Google-authenticated user profile and last sync state."
+    },
+    "/users/{userId}/appConfig/{configId}": {
+      "schema": {
+        "$ref": "#/entities/UserAppSettings"
+      },
+      "description": "Synced app preferences (doc id 'settings')."
+    },
+    "/users/{userId}/accounts/{accountId}": {
+      "schema": {
+        "$ref": "#/entities/Account"
+      },
+      "description": "User financial wallets and bank accounts."
+    },
+    "/users/{userId}/categories/{categoryId}": {
+      "schema": {
+        "$ref": "#/entities/Category"
+      },
+      "description": "User expense and income categories."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": {
+        "$ref": "#/entities/Transaction"
+      },
+      "description": "User income, expense, and transfer transactions."
+    },
+    "/users/{userId}/budgets/{budgetId}": {
+      "schema": {
+        "$ref": "#/entities/Budget"
+      },
+      "description": "User category and overall budgets."
+    },
+    "/users/{userId}/savingsGoals/{goalId}": {
+      "schema": {
+        "$ref": "#/entities/SavingsGoal"
+      },
+      "description": "User savings goals and contributions."
+    },
+    "/users/{userId}/debts/{debtId}": {
+      "schema": {
+        "$ref": "#/entities/Debt"
+      },
+      "description": "User loans and debts with repayment history."
+    },
+    "/users/{userId}/recurring/{recurringId}": {
+      "schema": {
+        "$ref": "#/entities/RecurringTransaction"
+      },
+      "description": "User recurring income and expense schedules."
+    },
+    "/users/{userId}/snapshots/{snapshotId}": {
+      "schema": {
+        "$ref": "#/entities/BackupSnapshot"
+      },
+      "description": "User cloud backup checkpoint metadata."
+    }
+  }
+}

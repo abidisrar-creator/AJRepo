@@ -23,7 +23,7 @@ export default defineConfig(() => {
           'pwa-192x192.png',
           'pwa-512x512.png',
           'pwa-maskable-512x512.png',
-          'assets/aistudio/1796322771988_da65883b.jpg',
+          'assets/aistudio/AJMoney-logo_a59b0023.png',
         ],
         manifest: {
           id: basePath,

@@ -11,8 +11,12 @@ import {
   Wallet,
   Target,
   ShieldCheck,
+  Cloud,
+  CloudDownload,
+  Loader2,
 } from 'lucide-react';
 import { useFinance } from '../../context/FinanceContext';
+import { useCloudSync } from '../../context/CloudSyncContext';
 import { BrandLogo } from './BrandLogo';
 import { FaceScanModal } from './FaceScanModal';
 import { FaceRecognitionService } from '../../services/faceRecognitionService';
@@ -31,6 +35,18 @@ export const WelcomeSetupScreen: React.FC = () => {
     clearBiometricError,
     completeOnboarding,
   } = useFinance();
+
+  const {
+    user: cloudUser,
+    isSigningIn,
+    pendingRestoreData,
+    cloudError,
+    signInWithGoogle,
+    restoreFromCloud,
+  } = useCloudSync();
+
+  const [cloudRestoreNotice, setCloudRestoreNotice] = useState('');
+  const [isRestoringCloud, setIsRestoringCloud] = useState(false);
 
   const [step, setStep] = useState<SetupStep>('welcome');
   const [pinDraft, setPinDraft] = useState('');
@@ -237,14 +253,109 @@ export const WelcomeSetupScreen: React.FC = () => {
               <div className="space-y-5">
                 <div className="space-y-1.5">
                   <p className="text-xs font-semibold text-blue-600 dark:text-blue-400">
-                    Step 1 · Device Security Setup
+                    Step 1 · Cloud Restore &amp; Device Security
                   </p>
                   <h2 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-                    Secure AJ MoneyPro on This Device
+                    Set Up AJ MoneyPro on This Device
                   </h2>
                   <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
-                    Choose Biometric unlock, a 4-digit Security PIN, or both before opening your dashboard.
+                    Sign in with Google to restore an existing cloud backup, or configure local PIN &amp; Biometric lock below.
                   </p>
+                </div>
+
+                {/* Optional Google Account Sign-In & Cloud Backup Restore */}
+                <div className="p-4 rounded-2xl border bg-blue-50/60 dark:bg-blue-950/25 border-blue-200 dark:border-blue-800/60 space-y-3">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-start gap-3 min-w-0">
+                      <div className="w-10 h-10 rounded-xl bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-800 flex items-center justify-center shrink-0 shadow-xs">
+                        {cloudUser?.photoURL ? (
+                          <img
+                            src={cloudUser.photoURL}
+                            alt={cloudUser.displayName || 'Google User'}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover rounded-xl"
+                          />
+                        ) : (
+                          <Cloud className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <h3 className="text-sm font-bold text-slate-900 dark:text-white">
+                          {cloudUser ? `Signed in as ${cloudUser.displayName || cloudUser.email}` : 'Google Cloud Backup & Sync'}
+                        </h3>
+                        <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5 leading-relaxed">
+                          {pendingRestoreData
+                            ? `Cloud backup found: ${pendingRestoreData.accounts.length} wallets & ${pendingRestoreData.transactions.length} transactions.`
+                            : cloudUser
+                              ? 'Your account is connected for automatic multi-device sync.'
+                              : 'Moving from another phone? Sign in with Google to restore your backed-up data.'}
+                        </p>
+                      </div>
+                    </div>
+                    {cloudUser && !pendingRestoreData && (
+                      <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-1" />
+                    )}
+                  </div>
+
+                  {(cloudRestoreNotice || cloudError) && (
+                    <div
+                      className={`p-2.5 rounded-xl text-xs font-medium flex items-start gap-2 ${
+                        cloudError
+                          ? 'bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200'
+                          : 'bg-emerald-100/80 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
+                      }`}
+                    >
+                      <span>{cloudError || cloudRestoreNotice}</span>
+                    </div>
+                  )}
+
+                  {!cloudUser ? (
+                    <button
+                      type="button"
+                      disabled={isSigningIn}
+                      onClick={async () => {
+                        setCloudRestoreNotice('');
+                        const res = await signInWithGoogle();
+                        if (res.success && !res.restoredPrompt) {
+                          setCloudRestoreNotice('Connected to Google Cloud Backup!');
+                        }
+                      }}
+                      className="min-h-[42px] px-4 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-800 dark:text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer shadow-xs disabled:opacity-60"
+                    >
+                      {isSigningIn ? (
+                        <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
+                      ) : (
+                        <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                          <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                          <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+                          <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+                          <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+                        </svg>
+                      )}
+                      <span>{isSigningIn ? 'Connecting Google Account...' : 'Sign in with Google'}</span>
+                    </button>
+                  ) : pendingRestoreData ? (
+                    <button
+                      type="button"
+                      disabled={isRestoringCloud}
+                      onClick={async () => {
+                        setIsRestoringCloud(true);
+                        const ok = await restoreFromCloud(pendingRestoreData);
+                        setIsRestoringCloud(false);
+                        if (ok) {
+                          setCloudRestoreNotice('Cloud backup restored! Continue below to open your dashboard.');
+                        }
+                      }}
+                      className="min-h-[42px] px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-2 transition cursor-pointer shadow-sm disabled:opacity-60"
+                    >
+                      {isRestoringCloud ? (
+                        <Loader2 className="w-4 h-4 animate-spin" />
+                      ) : (
+                        <CloudDownload className="w-4 h-4" />
+                      )}
+                      <span>{isRestoringCloud ? 'Restoring...' : 'Restore My Cloud Backup'}</span>
+                    </button>
+                  ) : null}
                 </div>
 
                 {/* Option 1: Face Unlock / Fingerprint Biometric Login */}

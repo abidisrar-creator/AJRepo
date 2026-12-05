@@ -1,7 +1,5 @@
 import React, { useState, useRef } from 'react';
 import {
-  Download,
-  FolderArchive,
   Smartphone,
   Moon,
   Sun,
@@ -15,7 +13,6 @@ import {
   RotateCcw,
   Check,
   ChevronRight,
-  Copy,
   Wallet,
   Target,
   HandCoins,
@@ -27,16 +24,24 @@ import {
   AlertCircle,
   ScanFace,
   Tags,
+  Cloud,
+  CloudUpload,
+  CloudDownload,
+  LogOut,
+  RefreshCw,
+  Loader2,
+  ExternalLink,
 } from 'lucide-react';
 import { useFinance } from '../../context/FinanceContext';
+import { useCloudSync } from '../../context/CloudSyncContext';
 import { SUPPORTED_CURRENCIES } from '../../constants/defaultData';
 import { StorageService } from '../../services/storage';
-import { AndroidProjectGenerator } from '../../services/androidProjectGenerator';
 import { usePWAInstall } from '../../hooks/usePWAInstall';
 import { InstallPhoneModal } from '../common/InstallPhoneModal';
 import { BrandLogo } from '../common/BrandLogo';
 import { FaceScanModal } from '../common/FaceScanModal';
 import { FaceRecognitionService } from '../../services/faceRecognitionService';
+import { extractTimestampMs } from '../../services/cloudBackupService';
 
 const COLOR_PALETTES = [
   {
@@ -94,16 +99,33 @@ export const SettingsScreen: React.FC = () => {
     authenticateWithBiometric,
   } = useFinance();
 
+  const {
+    user: cloudUser,
+    cloudProfile,
+    snapshots,
+    autoSyncEnabled,
+    syncStatus,
+    lastSyncedAtMs,
+    cloudError,
+    quotaUpgradeUrl,
+    isSigningIn,
+    signInWithGoogle,
+    signOutGoogle,
+    backupNow,
+    restoreFromCloud,
+    setAutoSyncEnabled,
+    clearCloudError,
+  } = useCloudSync();
+
   const { isInstallable, isInstalled, isInIframe, install } = usePWAInstall();
 
   // State
   const [successToast, setSuccessToast] = useState('');
   const [errorToast, setErrorToast] = useState('');
-  const [isGeneratingSource, setIsGeneratingSource] = useState(false);
-  const [isGeneratingZip, setIsGeneratingZip] = useState(false);
-  const [copiedCommand, setCopiedCommand] = useState(false);
   const [showPinChangeModal, setShowPinChangeModal] = useState(false);
   const [showResetModal, setShowResetModal] = useState(false);
+  const [showCloudRestoreModal, setShowCloudRestoreModal] = useState(false);
+  const [isCloudBusy, setIsCloudBusy] = useState<'backup' | 'restore' | null>(null);
   const [showInstallModal, setShowInstallModal] = useState(false);
   const [faceModalMode, setFaceModalMode] = useState<'enroll' | 'verify' | null>(null);
   const [newPin, setNewPin] = useState('');
@@ -236,38 +258,6 @@ export const SettingsScreen: React.FC = () => {
     } else {
       showError(res.error || 'Biometric check failed');
     }
-  };
-
-  const handleDownloadFullSource = async () => {
-    setIsGeneratingSource(true);
-    try {
-      await AndroidProjectGenerator.downloadCompleteSourceZip();
-      showToast('AJMoneyPro-Full-Source-Code.zip downloaded!');
-    } catch (err) {
-      console.error('Failed to package full source code:', err);
-      showToast('Error packaging source code ZIP.');
-    } finally {
-      setIsGeneratingSource(false);
-    }
-  };
-
-  const handleDownloadZip = async () => {
-    setIsGeneratingZip(true);
-    try {
-      await AndroidProjectGenerator.downloadAndroidStudioProject();
-      showToast('Android Studio Kotlin Project (.ZIP) downloaded!');
-    } catch (err) {
-      console.error('Failed to generate Studio ZIP:', err);
-      showToast('Error packaging Android Studio project.');
-    } finally {
-      setIsGeneratingZip(false);
-    }
-  };
-
-  const copyGradleCommand = () => {
-    navigator.clipboard.writeText('npm install --legacy-peer-deps && npm run build && npm i --legacy-peer-deps @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7 && npx cap add android && npx cap sync android && cd android && chmod +x gradlew && ./gradlew assembleDebug');
-    setCopiedCommand(true);
-    setTimeout(() => setCopiedCommand(false), 2000);
   };
 
   const handleExportJSON = () => {
@@ -884,7 +874,234 @@ export const SettingsScreen: React.FC = () => {
         </div>
       </div>
 
-      {/* 9. OFFLINE VAULT & DATA BACKUP */}
+      {/* 9. CLOUD BACKUP & GOOGLE ACCOUNT SYNC */}
+      <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-3.5 shadow-sm">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+            <Cloud className="w-4 h-4 text-blue-500" />
+            Cloud Backup &amp; Google Sync
+          </h2>
+
+          {cloudUser && (
+            <span
+              className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full flex items-center gap-1 border ${
+                syncStatus === 'syncing'
+                  ? 'bg-blue-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border-blue-200 dark:border-blue-800'
+                  : syncStatus === 'error'
+                    ? 'bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border-rose-200 dark:border-rose-800'
+                    : 'bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800'
+              }`}
+            >
+              {syncStatus === 'syncing' && <RefreshCw className="w-2.5 h-2.5 animate-spin" />}
+              <span>
+                {syncStatus === 'syncing'
+                  ? 'Syncing...'
+                  : syncStatus === 'error'
+                    ? 'Sync Error'
+                    : 'Synced'}
+              </span>
+            </span>
+          )}
+        </div>
+
+        {cloudError && (
+          <div className="p-3 rounded-2xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-200 text-xs space-y-1.5">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{cloudError}</span>
+              </div>
+              <button
+                type="button"
+                onClick={clearCloudError}
+                className="text-rose-500 hover:text-rose-700 cursor-pointer"
+                aria-label="Dismiss cloud error"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+            {quotaUpgradeUrl && (
+              <a
+                href={quotaUpgradeUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-[11px] font-bold underline"
+              >
+                <span>Open Firebase Database Console</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
+          </div>
+        )}
+
+        {!cloudUser ? (
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 space-y-3">
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              Sign in with your Google Account to store encrypted-in-transit backups of your wallets, transactions, budgets, savings goals, and debts, and restore or sync seamlessly across multiple devices.
+            </p>
+            <button
+              type="button"
+              disabled={isSigningIn}
+              onClick={async () => {
+                const res = await signInWithGoogle();
+                if (res.success) {
+                  showToast('Signed in with Google! Cloud sync ready.');
+                } else if (res.error) {
+                  showError(res.error);
+                }
+              }}
+              className="w-full py-3 px-4 rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-white text-xs font-bold flex items-center justify-center gap-2.5 shadow-sm transition cursor-pointer disabled:opacity-60"
+            >
+              {isSigningIn ? (
+                <Loader2 className="w-4 h-4 animate-spin text-blue-600" />
+              ) : (
+                <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+                  <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+                  <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+                  <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+                </svg>
+              )}
+              <span>{isSigningIn ? 'Signing in with Google...' : 'Sign in with Google'}</span>
+            </button>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {/* Connected Google Account Card */}
+            <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div className="flex items-center gap-3 min-w-0">
+                {cloudUser.photoURL ? (
+                  <img
+                    src={cloudUser.photoURL}
+                    alt={cloudUser.displayName || 'Google User'}
+                    referrerPolicy="no-referrer"
+                    className="w-10 h-10 rounded-full object-cover ring-2 ring-blue-500/30 shrink-0"
+                  />
+                ) : (
+                  <div className="w-10 h-10 rounded-full bg-blue-600 text-white font-bold flex items-center justify-center shrink-0 text-sm">
+                    {(cloudUser.displayName || cloudUser.email || 'U').charAt(0).toUpperCase()}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                    {cloudUser.displayName || 'Google Account'}
+                  </p>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                    {cloudUser.email}
+                  </p>
+                  <p className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium mt-0.5 truncate">
+                    {lastSyncedAtMs > 0
+                      ? `Last synced ${new Date(lastSyncedAtMs).toLocaleString()}`
+                      : 'Connected to Cloud Backup'}
+                  </p>
+                </div>
+              </div>
+
+              <button
+                type="button"
+                onClick={async () => {
+                  await signOutGoogle();
+                  showToast('Signed out from Google Cloud Backup');
+                }}
+                className="px-2.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-[11px] font-semibold flex items-center gap-1 shrink-0 cursor-pointer transition"
+              >
+                <LogOut className="w-3 h-3" />
+                <span>Sign Out</span>
+              </button>
+            </div>
+
+            {/* Auto Cloud Sync Toggle */}
+            <div className="flex items-center justify-between p-3 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 text-xs">
+              <div>
+                <span className="font-semibold text-slate-900 dark:text-white block">
+                  Auto Cloud Sync
+                </span>
+                <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Automatically back up changes &amp; sync across your signed-in devices
+                </span>
+              </div>
+              <input
+                type="checkbox"
+                checked={autoSyncEnabled}
+                onChange={(e) => setAutoSyncEnabled(e.target.checked)}
+                className="w-5 h-5 rounded text-blue-600 bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 cursor-pointer shrink-0 ml-2"
+              />
+            </div>
+
+            {/* Backup & Restore Actions */}
+            <div className="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                disabled={isCloudBusy !== null}
+                onClick={async () => {
+                  setIsCloudBusy('backup');
+                  const ok = await backupNow();
+                  setIsCloudBusy(null);
+                  if (ok) showToast('Cloud backup saved safely!');
+                }}
+                className="py-3 px-3 rounded-2xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold flex items-center justify-center gap-2 transition shadow-sm cursor-pointer disabled:opacity-60"
+              >
+                {isCloudBusy === 'backup' ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <CloudUpload className="w-4 h-4" />
+                )}
+                <span>{isCloudBusy === 'backup' ? 'Saving...' : 'Backup to Cloud'}</span>
+              </button>
+
+              <button
+                type="button"
+                disabled={isCloudBusy !== null}
+                onClick={() => setShowCloudRestoreModal(true)}
+                className="py-3 px-3 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-950 dark:hover:bg-slate-800 text-slate-900 dark:text-white text-xs font-semibold flex items-center justify-center gap-2 transition border border-slate-200 dark:border-slate-800 cursor-pointer disabled:opacity-60"
+              >
+                <CloudDownload className="w-4 h-4 text-emerald-500" />
+                <span>Restore from Cloud</span>
+              </button>
+            </div>
+
+            {/* Recent Cloud Checkpoints */}
+            {snapshots.length > 0 && (
+              <div className="pt-1 space-y-1.5">
+                <p className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  Recent Cloud Checkpoints
+                </p>
+                <div className="space-y-1.5">
+                  {snapshots.slice(0, 3).map((snap) => {
+                    const tsMs = extractTimestampMs(snap.serverCreatedAt);
+                    return (
+                      <div
+                        key={snap.id}
+                        className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-[11px]"
+                      >
+                        <div className="min-w-0">
+                          <span className="font-semibold text-slate-800 dark:text-slate-200 block truncate">
+                            {snap.deviceName} · {snap.transactionCount} txns
+                          </span>
+                          <span className="text-[10px] text-slate-500 dark:text-slate-400">
+                            {tsMs ? new Date(tsMs).toLocaleString() : 'Just now'}
+                          </span>
+                        </div>
+                        <span className="font-mono font-bold text-emerald-600 dark:text-emerald-400 shrink-0 ml-2">
+                          {snap.currencySymbol} {snap.totalBalance.toLocaleString()}
+                        </span>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+
+            {cloudProfile?.lastBackupLabel && (
+              <p className="text-[10px] text-slate-500 dark:text-slate-400 text-center">
+                Latest cloud state: {cloudProfile.lastBackupLabel}
+              </p>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* 10. OFFLINE VAULT & DATA BACKUP */}
       <div className="p-4 rounded-3xl bg-slate-900 border border-slate-800 space-y-3">
         <h2 className="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
           <HardDriveDownload className="w-4 h-4 text-purple-400" />
@@ -930,107 +1147,94 @@ export const SettingsScreen: React.FC = () => {
         </div>
       </div>
 
-      {/* 10. SOURCE CODE EXPORT & ANDROID APK BUILD HUB */}
-      <div className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-4 shadow-sm">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <Download className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <h2 className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
-              Source Code & Android APK Hub
-            </h2>
-          </div>
-          <button
-            onClick={() => setSubScreen('apk-hub')}
-            className="text-[10px] font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800/60 px-2 py-0.5 rounded-full hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition cursor-pointer"
-          >
-            APK Build Guide
-          </button>
-        </div>
-
-        {/* Primary Complete Source Code + APK CI Builder Card */}
-        <div className="p-4 rounded-2xl bg-gradient-to-br from-blue-50 via-indigo-50/50 to-emerald-50/40 dark:from-blue-950/60 dark:to-slate-950 border border-blue-200 dark:border-blue-900/50 space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <div>
-              <span className="text-xs font-extrabold text-slate-950 dark:text-white block">
-                AJ MoneyPro – Full Source Code + APK Builder
-              </span>
-              <span className="text-[11px] text-slate-600 dark:text-slate-400 font-mono">
-                AJMoneyPro-Full-Source-Code.zip • React + Capacitor + CI
-              </span>
-            </div>
-            <span className="text-[9px] font-bold bg-emerald-600 dark:bg-emerald-500 text-white dark:text-slate-950 px-2 py-0.5 rounded font-mono shrink-0">
-              COMPLETE SRC
-            </span>
-          </div>
-
-          <p className="text-[11px] text-slate-700 dark:text-slate-300 leading-relaxed">
-            Includes 100% of the app source code, <code className="text-blue-700 dark:text-blue-300 font-semibold">capacitor.config.json</code>, and a GitHub Actions workflow (<code className="text-emerald-700 dark:text-emerald-300 font-semibold">.github/workflows/build-apk.yml</code>) to compile a real installable <code className="text-emerald-700 dark:text-emerald-300 font-semibold">.apk</code> in the cloud or Android Studio.
-          </p>
-
-          <button
-            onClick={handleDownloadFullSource}
-            disabled={isGeneratingSource}
-            className="w-full py-3 px-4 rounded-xl accent-gradient text-white font-bold text-xs flex items-center justify-center gap-2 shadow-lg transition transform active:scale-98 disabled:opacity-50 cursor-pointer"
-          >
-            <Download className="w-4 h-4 stroke-[2.5]" />
-            <span>
-              {isGeneratingSource ? 'Packaging Complete Source ZIP...' : 'Download Full Source Code (.ZIP)'}
-            </span>
-          </button>
-        </div>
-
-        {/* Native Kotlin Studio ZIP & PWA Install Row */}
-        <div className="grid grid-cols-2 gap-2.5">
-          <button
-            onClick={handleDownloadZip}
-            disabled={isGeneratingZip}
-            className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 text-left transition flex flex-col justify-between group disabled:opacity-50 cursor-pointer"
-          >
-            <div className="w-8 h-8 rounded-lg bg-purple-100 dark:bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
-              <FolderArchive className="w-4 h-4" />
-            </div>
-            <div>
-              <span className="text-xs font-bold text-slate-900 dark:text-white block">Kotlin Studio ZIP</span>
-              <span className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 block">Native Compose Starter</span>
-            </div>
-          </button>
-
-          <button
-            onClick={handleInstallToPhone}
-            className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/80 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-800 text-left transition flex flex-col justify-between group cursor-pointer"
-          >
-            <div className="w-8 h-8 rounded-lg bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-2 group-hover:scale-105 transition-transform">
+      {/* 11. INSTALL APP TO PHONE (PWA) */}
+      <div className="p-4 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs">
+        <button
+          type="button"
+          onClick={handleInstallToPhone}
+          className="w-full flex items-center justify-between gap-3 text-left cursor-pointer group"
+        >
+          <div className="flex items-center gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-emerald-100 dark:bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
               <Smartphone className="w-4 h-4" />
             </div>
-            <div>
-              <span className="text-xs font-bold text-slate-900 dark:text-white block">Install to Phone</span>
-              <span className="text-[10px] text-emerald-600 dark:text-emerald-400/90 mt-0.5 block font-semibold">
+            <div className="min-w-0">
+              <span className="text-xs font-bold text-slate-900 dark:text-white block">
+                Install App to Phone
+              </span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 block truncate">
                 {isInstalled
-                  ? 'Installed on Device'
+                  ? 'Installed on this device'
                   : isInstallable
-                    ? 'Tap to Install App'
+                    ? 'Add AJ MoneyPro to your home screen'
                     : isInIframe
-                      ? 'Open Tab / Guide'
-                      : 'Install Guide'}
+                      ? 'Open in browser tab to install'
+                      : 'View home screen install steps'}
               </span>
             </div>
-          </button>
-        </div>
-
-        {/* Capacitor + Gradle Command snippet */}
-        <div className="bg-slate-100 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800/80 flex items-center justify-between text-[11px] font-mono">
-          <span className="text-emerald-700 dark:text-emerald-400 truncate font-semibold">npx cap add android && ./gradlew assembleDebug</span>
-          <button
-            onClick={copyGradleCommand}
-            className="text-slate-600 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white flex items-center gap-1 font-sans text-xs ml-2 shrink-0 cursor-pointer"
-          >
-            <Copy className="w-3 h-3" />
-            <span>{copiedCommand ? 'Copied' : 'Copy'}</span>
-          </button>
-        </div>
+          </div>
+          <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-slate-700 dark:group-hover:text-white shrink-0 transition" />
+        </button>
       </div>
 
-      {/* 10. Reset App Data Confirmation Modal */}
+      {/* 10. Cloud Restore Confirmation Modal */}
+      {showCloudRestoreModal && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-150">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-xl bg-emerald-100 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                  <CloudDownload className="w-4 h-4" />
+                </div>
+                <h3 className="text-sm font-bold text-slate-900 dark:text-white">Restore Cloud Backup?</h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowCloudRestoreModal(false)}
+                className="w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4 text-xs">
+              <p className="text-slate-600 dark:text-slate-300 leading-relaxed">
+                This will replace the current data on this device with the latest backup stored in your Google Cloud account ({cloudUser?.email}). Your device PIN and Face Unlock remain unchanged.
+              </p>
+
+              <div className="flex items-center gap-3 pt-1">
+                <button
+                  type="button"
+                  onClick={() => setShowCloudRestoreModal(false)}
+                  className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-semibold cursor-pointer transition"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isCloudBusy === 'restore'}
+                  onClick={async () => {
+                    setIsCloudBusy('restore');
+                    const ok = await restoreFromCloud();
+                    setIsCloudBusy(null);
+                    setShowCloudRestoreModal(false);
+                    if (ok) {
+                      showToast('Cloud backup restored successfully!');
+                    } else {
+                      showError('No cloud backup data was found for this account yet.');
+                    }
+                  }}
+                  className="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold cursor-pointer transition shadow-md shadow-emerald-600/20 disabled:opacity-60"
+                >
+                  {isCloudBusy === 'restore' ? 'Restoring...' : 'Restore Now'}
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* 11. Reset App Data Confirmation Modal */}
       {showResetModal && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-sm overflow-hidden shadow-2xl animate-in fade-in zoom-in-95 duration-150">

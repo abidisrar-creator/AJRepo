@@ -11,6 +11,10 @@ const sourceFiles = import.meta.glob(
     '/tsconfig.json',
     '/vite.config.ts',
     '/capacitor.config.json',
+    '/firebase-applet-config.json',
+    '/firebase-blueprint.json',
+    '/firestore.rules',
+    '/eslint.config.mjs',
     '/metadata.json',
     '/README.md',
     '/public/icon.svg',
@@ -29,7 +33,7 @@ const PUBLIC_PNG_ASSETS = [
   'apple-touch-icon.png',
   'brand-logo.png',
   'favicon.ico',
-  'assets/aistudio/1796322771988_da65883b.jpg',
+  'assets/aistudio/AJMoney-logo_a59b0023.png',
 ];
 
 function triggerBlobDownload(blob: Blob, filename: string): void {

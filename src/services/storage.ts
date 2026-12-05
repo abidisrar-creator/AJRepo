@@ -268,6 +268,49 @@ export class StorageService {
     }
   }
 
+  static applyCloudBackup(cloud: {
+    accounts: Account[];
+    categories: Category[];
+    transactions: Transaction[];
+    budgets: Budget[];
+    savingsGoals: SavingsGoal[];
+    debts: Debt[];
+    recurring: RecurringTransaction[];
+    settings: Partial<AppSettings> | null;
+  }): void {
+    const currentSettings = this.getSettings();
+
+    if (cloud.accounts.length > 0) {
+      localStorage.setItem(STORAGE_KEYS.ACCOUNTS, JSON.stringify(cloud.accounts));
+    }
+    if (cloud.categories.length > 0) {
+      localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(cloud.categories));
+    }
+    localStorage.setItem(STORAGE_KEYS.TRANSACTIONS, JSON.stringify(cloud.transactions));
+    localStorage.setItem(STORAGE_KEYS.BUDGETS, JSON.stringify(cloud.budgets));
+    localStorage.setItem(STORAGE_KEYS.SAVINGS, JSON.stringify(cloud.savingsGoals));
+    localStorage.setItem(STORAGE_KEYS.DEBTS, JSON.stringify(cloud.debts));
+    localStorage.setItem(STORAGE_KEYS.RECURRING, JSON.stringify(cloud.recurring));
+
+    if (cloud.settings) {
+      const mergedSettings: AppSettings = {
+        ...currentSettings,
+        ...cloud.settings,
+        // Keep device-local security lock state specific to each physical device
+        isPinEnabled: currentSettings.isPinEnabled,
+        pinHash: currentSettings.pinHash,
+        isBiometricEnabled: currentSettings.isBiometricEnabled,
+        biometricCredentialId: currentSettings.biometricCredentialId,
+        biometricType: currentSettings.biometricType,
+        biometricMethod: currentSettings.biometricMethod,
+      };
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(mergedSettings));
+    }
+
+    localStorage.setItem(STORAGE_KEYS.INITIALIZED, 'true');
+    this.recalculateAllAccountBalances();
+  }
+
   static resetAllData(): void {
     localStorage.removeItem(STORAGE_KEYS.TRANSACTIONS);
     localStorage.removeItem(STORAGE_KEYS.CATEGORIES);

@@ -72,6 +72,14 @@
     --accent-glow: rgba(239, 68, 68, 0.24);
   }
 
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    overflow-x: clip;
+  }
+
   body {
     font-family: var(--font-sans);
     -webkit-tap-highlight-color: transparent;
@@ -83,8 +91,10 @@
    ========================================================================= */
 html.light {
   color-scheme: light;
+  background-color: #e5e9f0;
 }
 
+html.light,
 html.light body,
 html.light #root > .min-h-screen,
 html.light .min-h-screen.bg-slate-50,
@@ -451,6 +461,7 @@ html.light [style*="backgroundColor"] svg {
    ========================================================================= */
 html.dark {
   color-scheme: dark;
+  background-color: #020617;
 }
 
 html.dark body {
@@ -467,6 +478,12 @@ html.dark body {
 }
 ::-webkit-scrollbar-track {
   background: transparent;
+}
+html.dark ::-webkit-scrollbar-track {
+  background: #020617;
+}
+html.light ::-webkit-scrollbar-track {
+  background: #e5e9f0;
 }
 ::-webkit-scrollbar-thumb {
   background: rgba(148, 163, 184, 0.25);
