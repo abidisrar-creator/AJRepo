@@ -9,11 +9,9 @@ import {
   getDoc,
   getDocs,
   limit,
-  onSnapshot,
   query,
   serverTimestamp,
   setDoc,
-  Unsubscribe,
   where,
   writeBatch,
   Timestamp,
@@ -23,6 +21,7 @@ import {
   db,
   googleProvider,
   handleFirestoreError,
+  isFirestoreUnavailableError,
   OperationType,
 } from '../firebase';
 import {
@@ -830,23 +829,5 @@ export class CloudBackupService {
       })
     );
     return map;
-  }
-
-  static subscribeToCloudProfile(
-    uid: string,
-    onProfileChange: (profile: CloudProfileDoc) => void
-  ): Unsubscribe {
-    const path = `users/${uid}`;
-    return onSnapshot(
-      doc(db, 'users', uid),
-      (snap) => {
-        if (snap.exists()) {
-          onProfileChange(snap.data() as CloudProfileDoc);
-        }
-      },
-      (error) => {
-        handleFirestoreError(error, OperationType.GET, path);
-      }
-    );
   }
 }

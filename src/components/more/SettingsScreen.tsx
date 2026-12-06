@@ -751,81 +751,81 @@ export const SettingsScreen: React.FC = () => {
           Financial Management Modules
         </h2>
 
-        <div className="grid grid-cols-2 gap-2 text-xs">
+        <div className="grid grid-cols-2 gap-2.5 text-xs">
           <button
             onClick={() => setSubScreen('accounts')}
-            className="p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between gap-1.5 group cursor-pointer"
+            className="p-2.5 sm:p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between gap-1.5 group cursor-pointer"
           >
             <div className="flex items-center gap-2 min-w-0">
               <div className="w-8 h-8 rounded-xl bg-blue-600/20 text-blue-400 flex items-center justify-center shrink-0">
                 <Wallet className="w-4 h-4" />
               </div>
-              <span className="font-bold text-white truncate">Wallets</span>
+              <span className="font-bold text-white leading-tight">Wallets &amp; Accounts</span>
             </div>
             <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white shrink-0" />
           </button>
 
           <button
             onClick={() => setActiveTab('budgets')}
-            className="p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between gap-1.5 group cursor-pointer"
+            className="p-2.5 sm:p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between gap-1.5 group cursor-pointer"
           >
             <div className="flex items-center gap-2 min-w-0">
               <div className="w-8 h-8 rounded-xl bg-indigo-600/20 text-indigo-400 flex items-center justify-center shrink-0">
                 <Target className="w-4 h-4" />
               </div>
-              <span className="font-bold text-white truncate">Budgets</span>
+              <span className="font-bold text-white leading-tight">Budgets &amp; Goals</span>
             </div>
             <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white shrink-0" />
           </button>
 
           <button
             onClick={() => setSubScreen('debts')}
-            className="p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between gap-1.5 group cursor-pointer"
+            className="p-2.5 sm:p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between gap-1.5 group cursor-pointer"
           >
             <div className="flex items-center gap-2 min-w-0">
               <div className="w-8 h-8 rounded-xl bg-emerald-600/20 text-emerald-400 flex items-center justify-center shrink-0">
                 <HandCoins className="w-4 h-4" />
               </div>
-              <span className="font-bold text-white truncate">Loans &amp; Debts</span>
+              <span className="font-bold text-white leading-tight">Loans &amp; Debts</span>
             </div>
             <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white shrink-0" />
           </button>
 
           <button
             onClick={() => setSubScreen('recurring')}
-            className="p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between gap-1.5 group cursor-pointer"
+            className="p-2.5 sm:p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between gap-1.5 group cursor-pointer"
           >
             <div className="flex items-center gap-2 min-w-0">
               <div className="w-8 h-8 rounded-xl bg-amber-600/20 text-amber-400 flex items-center justify-center shrink-0">
                 <Repeat className="w-4 h-4" />
               </div>
-              <span className="font-bold text-white truncate">Recurring</span>
+              <span className="font-bold text-white leading-tight">Recurring Schedules</span>
             </div>
             <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white shrink-0" />
           </button>
 
           <button
             onClick={() => setSubScreen('categories')}
-            className="p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between gap-1.5 group cursor-pointer"
+            className="p-2.5 sm:p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between gap-1.5 group cursor-pointer"
           >
             <div className="flex items-center gap-2 min-w-0">
               <div className="w-8 h-8 rounded-xl bg-cyan-600/20 text-cyan-400 flex items-center justify-center shrink-0">
                 <Tags className="w-4 h-4" />
               </div>
-              <span className="font-bold text-white truncate">Categories</span>
+              <span className="font-bold text-white leading-tight">Manage Categories</span>
             </div>
             <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white shrink-0" />
           </button>
 
           <button
             onClick={() => setSubScreen('calendar')}
-            className="p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between gap-1.5 group cursor-pointer"
+            className="p-2.5 sm:p-3 rounded-2xl bg-slate-950/60 hover:bg-slate-800 border border-slate-800/80 text-left transition flex items-center justify-between gap-1.5 group cursor-pointer"
           >
             <div className="flex items-center gap-2 min-w-0">
               <div className="w-8 h-8 rounded-xl bg-purple-600/20 text-purple-400 flex items-center justify-center shrink-0">
                 <Calendar className="w-4 h-4" />
               </div>
-              <span className="font-bold text-white truncate">Calendar</span>
+              <span className="font-bold text-white leading-tight">Financial Calendar</span>
             </div>
             <ChevronRight className="w-3.5 h-3.5 text-slate-500 group-hover:text-white shrink-0" />
           </button>

@@ -1,5 +1,5 @@
 {
-  "name": "MyMoney – Smart Expense Manager",
+  "name": "AJ MoneyPro – Smart Expense Manager",
   "description": "Premium personal finance, expense tracking, multi-wallet accounts, budgets, savings goals, debt management, financial reports, and Android APK & PWA installation.",
   "requestFramePermissions": ["camera"],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]

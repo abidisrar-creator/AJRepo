@@ -7,7 +7,12 @@ import React, {
   useState,
 } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { auth, getFirestoreUpgradeUrl, isQuotaExceededError } from '../firebase';
+import {
+  auth,
+  getFirestoreUpgradeUrl,
+  isFirestoreUnavailableError,
+  isQuotaExceededError,
+} from '../firebase';
 import {
   CloudBackupData,
   CloudBackupService,
@@ -141,6 +146,9 @@ export const CloudSyncProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       setQuotaUpgradeUrl(getFirestoreUpgradeUrl());
       return 'Daily free cloud database quota exceeded. Quota resets tomorrow at midnight Pacific, or upgrade your Firebase plan.';
     }
+    if (isFirestoreUnavailableError(error)) {
+      return 'Cloud sync paused while offline. Local changes are safely stored on this device.';
+    }
     const raw = error instanceof Error ? error.message : String(error);
     try {
       const parsed = JSON.parse(raw) as { error?: string };
@@ -225,38 +233,76 @@ export const CloudSyncProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     return unsubscribe;
   }, [applyCloudDataLocally, formatCloudError]);
 
-  // Real-time lightweight metadata listener for cross-device sync
+  // Lightweight cross-device sync check on tab visibility, focus, and network reconnect
+  // (Uses unary getDoc instead of a persistent WatchStream so mobile/backgrounded tabs never throw WebChannel unavailable errors)
+  const lastRemoteCheckMsRef = useRef<number>(0);
+
   useEffect(() => {
     if (!authReady || !user || !autoSyncEnabled || pendingRestoreData) return;
 
     const uid = user.uid;
-    const unsubscribe = CloudBackupService.subscribeToCloudProfile(uid, async (remoteProfile) => {
-      setCloudProfile(remoteProfile);
-      setAutoSyncEnabledState(remoteProfile.autoSyncEnabled);
+    const checkRemoteUpdates = async () => {
+      if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+      if (isHydratingRef.current) return;
 
-      const remoteUpdatedMs = extractTimestampMs(remoteProfile.serverUpdatedAt);
-      const thisDeviceId = CloudBackupService.getDeviceId();
+      const now = Date.now();
+      if (now - lastRemoteCheckMsRef.current < 15000) return;
+      lastRemoteCheckMsRef.current = now;
 
-      if (
-        remoteProfile.lastDeviceId &&
-        remoteProfile.lastDeviceId !== thisDeviceId &&
-        remoteUpdatedMs > lastSyncedMsRef.current + 2000
-      ) {
-        try {
+      try {
+        const remoteProfile = await CloudBackupService.getUserProfile(uid);
+        if (!remoteProfile) return;
+
+        setCloudProfile(remoteProfile);
+        setAutoSyncEnabledState(remoteProfile.autoSyncEnabled);
+
+        const remoteUpdatedMs = extractTimestampMs(remoteProfile.serverUpdatedAt);
+        const thisDeviceId = CloudBackupService.getDeviceId();
+
+        if (
+          remoteProfile.lastDeviceId &&
+          remoteProfile.lastDeviceId !== thisDeviceId &&
+          remoteUpdatedMs > lastSyncedMsRef.current + 2000
+        ) {
           setSyncStatus('syncing');
           const latest = await CloudBackupService.fetchCloudBackup(uid);
           if (latest.hasCloudData) {
             applyCloudDataLocally(latest);
           }
           setSyncStatus('synced');
-        } catch (err) {
-          setCloudError(formatCloudError(err));
-          setSyncStatus('error');
         }
+      } catch (err) {
+        setCloudError(formatCloudError(err));
+        setSyncStatus('error');
       }
-    });
+    };
 
-    return unsubscribe;
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        void checkRemoteUpdates();
+      }
+    };
+
+    const handleFocus = () => {
+      void checkRemoteUpdates();
+    };
+
+    const handleOnline = () => {
+      setCloudError(null);
+      setSyncStatus((prev) => (prev === 'error' ? 'idle' : prev));
+      lastRemoteCheckMsRef.current = 0;
+      void checkRemoteUpdates();
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    window.addEventListener('focus', handleFocus);
+    window.addEventListener('online', handleOnline);
+
+    return () => {
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      window.removeEventListener('focus', handleFocus);
+      window.removeEventListener('online', handleOnline);
+    };
   }, [authReady, user, autoSyncEnabled, pendingRestoreData, applyCloudDataLocally, formatCloudError]);
 
   // Debounced auto-sync push when local financial state changes
